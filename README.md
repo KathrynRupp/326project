@@ -190,10 +190,14 @@ In order to sign up, navigate to http://localhost:3000/signup and enter your nam
 
 We used session-based authentication with express-session and connect-mongo. We chose it because the session data will live on the server, so the browser only holds a signed httpOnly cookie. Passwords are hashed with bcrypt in authService before they are stored, and only the hash is saved.
 
+Every account created through the signup form is a member; the form cannot create an admin. To make an admin, sign up normally, then run this from the project folder (MongoDB must be running with 'dc-up mongo'):
+'npm run make-admin -- you@example.com'
+
 ### Authorization
 
 For authorization, we decided to make two roles: member and admin. Every account is created with the member role by default, and the signup form cannot set a role.
 
+Use the email of the account you signed up with. The script prints "you@example.com is now an admin." Then **log out and log in again**, because your role is saved in your session when you log in, so a session that already exists still shows member. If the script prints "No user found," check the email or sign up first.
 The authorization rule that you can test is that only the owner of a listing or an admin can edit or delete it. Any other user will get a 403 error. To check this manually, you can (1) log in as user A and create a listing, (2) log out, then log in as a different user B and try to delete it, which fails with a 403, and (3) log in as user A and try again, and see that it succeeds. To check it automatically, run "npm test" in the terminal and verify that there are no errors.
 
 ### Accessibility Audit
