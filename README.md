@@ -62,54 +62,52 @@ The next feature is very similar to the first, but the major difference is that 
 ## System Diagram
 
 ```text
-                                                      +-----------------------+
-                                                      | server.js             |
-                                                      | GET /health (public)  |
-                                                      | express-session       |
-                                                      | + connect-mongo       |
-                                                      +-----------+-----------+
-                                                                  |
-                                       +--------------------------+--------------------------+-----------------------------------------------------+
+                                                                   +-----------------------+
+                                                                   | server.js             |
+                                                                   | GET /health (public)  |
+                                                                   | express-session       |
+                                                                   | + connect-mongo       |
+                                                                   +-----------+-----------+
+                                                                               |
+            +--------------------------+---------------------------------------+-------------+-----------------------------------------------------+
+            |                          |                                                     |                                                     |
+            v                          v                                                     v                                                     v
++-----------------------+  +-----------------------+  +-----------------------+  +-----------------------+  +-----------------------+  +-----------------------+
+| routes/pages.js       |  | routes/listings.js    |<-| middleware/           |->| routes/requests.js    |  | views/login.ejs       |  | routes/auth.js        |
++-----------+-----------+  +-----------+-----------+  | requireLogin.js       |  +-----------+-----------+  | views/signup.ejs      |<-| /signup /login        |
+            |                          |              +-----------------------+              |              +-----------------------+  +-----+-----+-----------+
+            v                          |                                                     |                                               |     |
++-----------------------+              |                          +--------------------------+-----------------------------------------------+     |
+| views/home.ejs        |              |                          |                          |                                                     |
++-----------+-----------+              |                          |                          |                                                     |
+            v                          |                          |                          |                                                     |
++-----------------------+              |                          |                          |                                                     |
+| partials/header.ejs   |              |                          |                          |                                                     |
++-----------------------+              |                          |                          |                                                     |
                                        |                          |                          |                                                     |
                                        v                          v                          v                                                     v
-                           +-----------------------+  +-----------------------+  +-----------------------+  +-----------------------+  +-----------------------+
-                           | routes/listings.js    |  | routes/pages.js       |  | routes/requests.js    |  | views/login.ejs       |  | routes/auth.js        |
-                           | requireLogin          |  +-----------+-----------+  | requireLogin          |  | views/signup.ejs      |<-| /signup /login        |
-                           +-----------+-----------+              |              +-----------+-----------+  +-----------------------+  +-----------+-----------+
-                                       |                          |                          |                                                     |
-                                       |                          v                          |                                                     |
-                                       |              +-----------------------+              |                                                     |
-                                       |              | views/home.ejs        |              |                                                     |
-                                       |              +-----------+-----------+              |                                                     |
-                                       |                          v                          |                                                     |
-                                       |              +-----------------------+              |                                                     |
-                                       |              | partials/header.ejs   |              |                                                     |
-                                       |              +-----------------------+              |                                                     |
-                                       |                                                     |                                                     |
-                                       v                                                     v                                                     v
                            +-----------------------+  +-----------------------+  +-----------------------+                             +-----------------------+
-+-----------------------+  | controllers/          |--| asyncHandler.js       |--| controllers/          |  +-----------------------+  | services/             |
-| views/listings.ejs    |<-| listingsController.js |  +-----------------------+  | requestsController.js |->| views/requests.ejs    |  | authService.js        |
-+-----------+-----------+  +-----------+-----------+                             +-----------+-----------+  +-----------+-----------+  | bcrypt                |
-            v                          |                                                     |                          v              +-----------+-----------+
++-----------------------+  | controllers/          |--| asyncHandler.js       |--| controllers/          |  +-----------------------+  | controllers/          |
+| views/listings.ejs    |<-| listingsController.js |  +-----------------------+  | requestsController.js |->| views/requests.ejs    |  | authController.js     |
++-----------+-----------+  +-----------+-----------+                             +-----------+-----------+  +-----------+-----------+  +-----------+-----------+
+            v                          |                                                     |                          v                          |
 +-----------------------+              |              +-----------------------+              |              +-----------------------+              |
 | public/listings.js    |--------------+------------->| public/style.css      |<-------------+--------------| public/requests.js    |              |
-+-----------------------+              v              +-----------------------+              v              +-----------------------+              |
-                           +-----------------------+  +-----------------------+  +-----------------------+                                         |
-+-----------------------+  | services/             |<-| dtos/listingsDto.js   |  | services/             |  +-----------------------+              |
-| __tests__/            |->| listingsService.js    |  +-----------------------+  | requestsService.js    |<-| __tests__/            |              |
-| listingService.test.js|  | isOwnerOrAdmin (403)  |                             +-----------+-----------+  | requestService.test.js|              |
-+-----------------------+  +-----------+-----------+                                         |              +-----------------------+              |
++-----------------------+              v              +-----------------------+              v              +-----------------------+              v
+                           +-----------------------+  +-----------------------+  +-----------------------+                             +-----------------------+  +-----------------------+
++-----------------------+  | services/             |<-| dtos/listingsDto.js   |  | services/             |  +-----------------------+  | services/             |<-| dtos/userDto.js       |
+| __tests__/            |->| listingsService.js    |  +-----------------------+  | requestsService.js    |<-| __tests__/            |  | authService.js        |  +-----------------------+
+| listingService.test.js|  | isOwnerOrAdmin (403)  |                             +-----------+-----------+  | requestService.test.js|  | bcrypt                |
++-----------------------+  +-----------+-----------+                                         |              +-----------------------+  +-----------+-----------+
                                        |                                                     |                                                     |
                                        |                                                     |                                                     |
                                        v                                                     v                                                     v
-                           +-----------------------+  +-----------------------+  +-----------------------+                             +-----------------------+
-                           | repositories/         |<-| result.js             |  | repositories/         |                             | models/User.js        |
-                           | listingsRepository.js |  +-----------------------+  | requestsRepository.js |                             | role: member|admin    |
-                           +-----------+-----------+                             +-----------+-----------+                             +-----------+-----------+
-                                       |                                                     |                                                     |
-                                       |                                                     |                                                     |
-                                       v                                                     v                                                     v
+                           +-----------------------+  +-----------------------+  +-----------------------+  +-----------------------+  +-----------------------+  +-----------------------+
+                           | repositories/         |<-| result.js             |  | repositories/         |  | models/userModel.js   |<-| repositories/         |<-| scripts/makeAdmin.js  |
+                           | listingsRepository.js |  +-----------------------+  | requestsRepository.js |  | role: member|admin    |  | usersRepository.js    |  +-----------------------+
+                           +-----------+-----------+                             +-----------+-----------+  +-----------+-----------+  +-----------------------+
+                                       |                                                     |                          |
+                                       v                                                     v                          v
                            +-----------------------------------------------------------------------------------------------------------------------------------+
                            | MongoDB (users, sessions, listings, requests)                                                                                     |
                            +-----------------------------------------------------------------------------------------------------------------------------------+
@@ -142,6 +140,7 @@ One design decision I made was to put validation in requestsService.js instead o
 My main task was to implement Tailwind to our sprint where I followed unit 15's approach. One decision I made for the Tailwind restyle was to build the repeated patterns with @apply in src/input.css, instead of writing the full list of utility classes on every element. The alternative to this is to repeat the utilities inline everywhere. This would have been much more difficult since listings.js and requests.js build our cards in the browser so every change would have meant editing the same long class strings in the views and in the scripts, and one missed spot would make newly added items look different from the ones the server renders. With the named class (what I implemented) it all lives in one place and the views and the scripts say card. This is better for our project since it is all in src/input.css and stays more organized.
 
 #### Sprint 4
+
 One design decision I made was storing sessions in MongoDB with express-session and connect-mongo. I mainly chose this approach because that is what we learned in Unit 17 but after considering alternatives this still seemed like the best option. An alternative to this method would be the hand-built in-memory session map from the main example. The map is shorter and easier to read, but it lives in the server's memory, so every restart logs every user out, and we restart the server constantly while building. This would also stop working if the app ever ran on more than one server because each one would have its own map. With connect-mongo a session lives in the same database as our listings and requests, so a restart doesn't end it and the browser only holds a signed random id. The cost of doing my method is two extra packages and one more collection in the database.
 
 ### Nathan Ho
