@@ -21,13 +21,20 @@ Our project domain is a borrowing forum for students. In this forum, students ca
 
 ## Setup:
 
-- Clone the repository to your local machine, open up the project folder, and open it with "cd project".
-- Install the required dependencies by running "npm install" in the terminal.
-- Start MongoDB by running "dc-up mongo" and populate the CSS with "npm run build:css".
-- Start the server with "npm start".
-- You can visit any of the three routes that are currently included:
-  - The home page: "http://localhost:3000/"
-  - The health check route: "http://localhost:3000/health"
+To run the project locally (run all of these commands in the terminal):
+1. Clone the repository to your local machine: git clone https://github.com/KathrynRupp/326project.git
+2. Go to the project folder in the dev container: cd 326project
+3. Install the example env file: cp .env.example .env
+4. Install the required dependencies: npm install
+5. Start MongoDB: dc-up mongo
+6. Build CSS: npm run build:css
+7. Seed: npm run seed
+8. Start the server: npm start
+9. open: http://localhost:3000/ in your browser
+
+
+- You can visit any of the routes that are included:
+  - The home page: "http://localhost:3000/"l
   - The signup page: "http://localhost:3000/signup"
   - The login page: "http://localhost:3000/login"
   - The listings page: "http://localhost:3000/listings"

@@ -8,3 +8,5 @@ I did not use AI for sprint 2
 I did not use AI for sprint 3
 ## Sprint 4
 I used gemini to go over some git commands and to make sure I am merging my files correctly.
+## Sprint 5
+I did not use AI for sprint 5
