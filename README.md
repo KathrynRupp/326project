@@ -37,8 +37,14 @@ To run the project locally (run all of these commands in the terminal):
   - The home page: "http://localhost:3000/"l
   - The signup page: "http://localhost:3000/signup"
   - The login page: "http://localhost:3000/login"
-  - The listings page: "http://localhost:3000/listings"
-  - The requests page: "http://localhost:3000/requests"
+
+- You can also log into any of the example accounts made with npm run seed, as shown in the table below, or make another admin account with `npm run make-admin --example@example.com`:
+
+  | Role   | Email                | Password       |
+  | ------ | -------------------- | -------------- |
+  | Admin  | admin@example.com    | AdminPass123!  |
+  | Member | lender@example.com   | MemberPass123! |
+  | Member | borrower@example.com | MemberPass123! |
 
 ## Running the Tests
 
