@@ -15,6 +15,6 @@ if (!email) {
 await mongoose.connect(MONGODB_URI);
 const user = await usersRepository.updateRoleByEmail(email, "admin");
 console.log(
-  user ? '${user.email} is now an admin.' : 'No user found with email ${email}. Sign up first.',
+  user ? `${user.email} is now an admin.` : `No user found with email ${email}. Sign up first.`,
 );
 await mongoose.disconnect();

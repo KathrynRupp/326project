@@ -209,7 +209,16 @@ list.addEventListener("click", async (event) => {
     startEdit(event.target.closest("li"));
   }
 });
-
+document.body.addEventListener("htmx:beforeSwap", (event)=>{
+  const row=event.detail.target;
+  if(!row.matches("#requests>li")||event.detail.xhr.status!==200) return;
+  const neighbor=row.nextElementSibling || row.previousElementSibling;
+  (neighbor
+    ? neighbor.querySelector(".delete-btn")
+    :document.querySelector("#requests-heading")
+  ).focus();
+  announce(`Request deleted: ${row.dataset.title}.`);
+});
 document.body.addEventListener("htmx:responseError", (event) => {
   const { status: code, responseText } = event.detail.xhr;
   let message = `The server answered ${code}.`;

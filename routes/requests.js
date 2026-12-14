@@ -5,7 +5,7 @@ import { requireLogin } from "../middleware/requireLogin.js";
 
 const router = Router();
 
-router.get("/", requireLogin, asyncHandler(controller.list));
+router.get("/", asyncHandler(controller.list));
 router.post("/", requireLogin, asyncHandler(controller.create));
 router.get("/:id", requireLogin, asyncHandler(controller.getOne));
 router.put("/:id", requireLogin, asyncHandler(controller.update));
