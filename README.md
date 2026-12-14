@@ -21,13 +21,40 @@ Our project domain is a borrowing forum for students. In this forum, students ca
 
 ## Setup:
 
+<<<<<<< Updated upstream
 - Clone the repository to your local machine, and run "npm install" within the terminal within the folder "326Project"
 - Start MongoDB by running "dc-up mongo"
 - Run "npm start" within the terminal to start the server on your machine. This server opens on your machine, with the port 3000.
 - You can visit any of the three routes that are currently included:
   - The home page: "http://localhost:3000/"
+=======
+To run the project locally (run all of these commands in the terminal):
+
+1. Clone the repository to your local machine: git clone https://github.com/KathrynRupp/326project.git
+2. Go to the project folder in the dev container: cd 326project
+3. Install the example env file: cp .env.example .env
+4. Install the required dependencies: npm install
+5. Start MongoDB: dc-up mongo
+6. Build CSS: npm run build:css
+7. Seed: npm run seed
+8. Start the server: npm start
+9. open: http://localhost:3000/ in your browser
+
+- You can visit any of the routes that are included:
+  - The home page: "http://localhost:3000/"l
+  - The signup page: "http://localhost:3000/signup"
+  - The login page: "http://localhost:3000/login"
+>>>>>>> Stashed changes
   - The listings page: "http://localhost:3000/listings"
   - The requests page: "http://localhost:3000/requests"
+
+- You can also log into any of the example accounts made with npm run seed, as shown in the table below, or make another admin account with `npm run make-admin --example@example.com`:
+
+  | Role   | Email                | Password       |
+  | ------ | -------------------- | -------------- |
+  | Admin  | admin@example.com    | AdminPass123!  |
+  | Member | lender@example.com   | MemberPass123! |
+  | Member | borrower@example.com | MemberPass123! |
 
 ## Running the Tests
 
