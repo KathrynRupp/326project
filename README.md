@@ -22,7 +22,8 @@ Our project domain is a borrowing forum for students. In this forum, students ca
 ## Setup:
 
 To run the project locally (run all of these commands in the terminal):
-1. Clone the repository to your local machine: git clone https://github.com/KathrynRupp/326project.git
+
+1. Clone the repository to your local machine: git clone https://github.com/KathrynRupp/326project.git within the Gantry devcontainer
 2. Go to the project folder in the dev container: cd 326project
 3. Install the example env file: cp .env.example .env
 4. Install the required dependencies: npm install
@@ -31,7 +32,6 @@ To run the project locally (run all of these commands in the terminal):
 7. Seed: npm run seed
 8. Start the server: npm start
 9. open: http://localhost:3000/ in your browser
-
 
 - You can visit any of the routes that are included:
   - The home page: "http://localhost:3000/"l
@@ -117,8 +117,8 @@ The next feature is very similar to the first, but the major difference is that 
                                        v                                                     v                                                     v
                            +-----------------------+  +-----------------------+  +-----------------------+  +-----------------------+  +-----------------------+  +-----------------------+
                            | repositories/         |<-| result.js             |  | repositories/         |  | models/userModel.js   |<-| repositories/         |<-| scripts/makeAdmin.js  |
-                           | listingsRepository.js |  +-----------------------+  | requestsRepository.js |  | role: member|admin    |  | usersRepository.js    |  +-----------------------+
-                           +-----------+-----------+                             +-----------+-----------+  +-----------+-----------+  +-----------------------+
+                           | listingsRepository.js |  +-----------------------+  | requestsRepository.js |  | role: member|admin    |  | usersRepository.js    |  | scripts/seed.js       |
+                           +-----------+-----------+                             +-----------+-----------+  +-----------+-----------+  +-----------------------+  +-----------------------+
                                        |                                                     |                          |
                                        v                                                     v                          v
                            +-----------------------------------------------------------------------------------------------------------------------------------+
