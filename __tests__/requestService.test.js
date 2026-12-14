@@ -18,7 +18,7 @@ jest.unstable_mockModule("../repositories/usersRepository.js", () => ({
 const repo = await import("../repositories/requestsRepository.js");
 const userRepo = await import("../repositories/usersRepository.js");
 
-const { createRequest, getAllRequests, getRequestById, deleteRequest } =
+const { createRequest, updateRequest, getAllRequests, getRequestById, deleteRequest } =
   await import("../services/requestsService.js");
 const validRequest = {
   title: "Calculus",
@@ -206,4 +206,115 @@ test("deleteRequest accepts an admin", async () => {
 
   await expect(deleteRequest("1", admin)).resolves.toBeUndefined();
   expect(repo.removeById).toHaveBeenCalledWith("1");
+});
+
+const existingRequest = {
+  _id: "r1",
+  title: "Calculus",
+  requesterName: "Bob",
+  category: "textbooks",
+  ownerId: "bob",
+};
+const validUpdate = {
+  title: "Linear Algebra",
+  requesterName: "Bob",
+  description: "Lay, 5th ed.",
+  category: "textbooks",
+};
+test("updateRequest rejects a nonexistent request with 404", async () => {
+  repo.findById.mockResolvedValue(null);
+
+  await expect(updateRequest("r1", validUpdate, bob)).rejects.toMatchObject({
+    status: 404,
+    message: "Request not found",
+  });
+  expect(repo.updateById).not.toHaveBeenCalled();
+});
+
+test("updateRequest rejects a non-owner with 403", async () => {
+  repo.findById.mockResolvedValue(existingRequest);
+  userRepo.findById.mockResolvedValue({ role: "member" });
+
+  await expect(updateRequest("r1", validUpdate, bobbette)).rejects.toMatchObject({
+    status: 403,
+    message: "You do not have permission to modify this request",
+  });
+  expect(repo.updateById).not.toHaveBeenCalled();
+});
+
+test("updateRequest checks permission before validation", async () => {
+  repo.findById.mockResolvedValue(existingRequest);
+  userRepo.findById.mockResolvedValue({ role: "member" });
+
+  await expect(
+    updateRequest("r1", { ...validUpdate, title: "" }, bobbette),
+  ).rejects.toMatchObject({ status: 403 });
+});
+
+test("updateRequest lets the owner update", async () => {
+  repo.findById.mockResolvedValue(existingRequest);
+  repo.updateById.mockResolvedValue({ _id: "r1", ...validUpdate });
+
+  const result = await updateRequest("r1", validUpdate, bob);
+
+  expect(repo.updateById).toHaveBeenCalledWith("r1", {
+    title: "Linear Algebra",
+    category: "textbooks",
+    requesterName: "Bob",
+    description: "Lay, 5th ed.",
+    neededBy: undefined,
+  });
+  expect(result).toMatchObject({ _id: "r1", title: "Linear Algebra" });
+});
+
+test("updateRequest lets an admin update someone else's request", async () => {
+  repo.findById.mockResolvedValue(existingRequest);
+  userRepo.findById.mockResolvedValue({ role: "admin" });
+  repo.updateById.mockResolvedValue({ _id: "r1", ...validUpdate });
+
+  await updateRequest("r1", validUpdate, admin);
+
+  expect(repo.updateById).toHaveBeenCalledTimes(1);
+});
+
+test("updateRequest trims fields and converts neededBy to a Date", async () => {
+  repo.findById.mockResolvedValue(existingRequest);
+  repo.updateById.mockResolvedValue({});
+
+  await updateRequest(
+    "r1",
+    {
+      title: "  Linear Algebra ",
+      requesterName: " Bob  ",
+      description: "  notes ",
+      category: " textbooks ",
+      neededBy: "2026-12-20",
+    },
+    bob,
+  );
+
+  const [, saved] = repo.updateById.mock.calls[0];
+  expect(saved.title).toBe("Linear Algebra");
+  expect(saved.requesterName).toBe("Bob");
+  expect(saved.description).toBe("notes");
+  expect(saved.category).toBe("textbooks");
+  expect(saved.neededBy).toBeInstanceOf(Date);
+  expect(saved.neededBy.toISOString().slice(0, 10)).toBe("2026-12-20");
+});
+
+test.each([
+  ["a missing title", { title: "" }, "Title is required."],
+  ["a whitespace title", { title: "   " }, "Title is required."],
+  ["a missing requester name", { requesterName: "" }, "Your name is required."],
+  ["a whitespace requester name", { requesterName: " " }, "Your name is required."],
+  ["an unknown category", { category: "spaceships" }, "Please choose a valid category."],
+  ["an empty category", { category: "" }, "Please choose a valid category."],
+  ["an invalid neededBy date", { neededBy: "not-a-date" }, "Needed-by date is not valid."],
+])("updateRequest rejects %s with 400", async (_label, change, message) => {
+  repo.findById.mockResolvedValue(existingRequest);
+
+  await expect(
+    updateRequest("r1", { ...validUpdate, ...change }, bob),
+  ).rejects.toMatchObject({ status: 400, message });
+  expect(repo.updateById).not.toHaveBeenCalled();
 });
