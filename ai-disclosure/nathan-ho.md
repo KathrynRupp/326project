@@ -19,3 +19,7 @@ I did not use AI for Sprint 3
 ## Sprint 4
 
 I did not use AI for Sprint 4
+
+## Sprint 5
+
+I did not use AI for Sprint 5.

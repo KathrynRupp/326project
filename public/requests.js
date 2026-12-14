@@ -87,6 +87,7 @@ const buildItem = (request) => {
   item.dataset.category = request.category;
   item.dataset.description = request.description;
   item.dataset.requesterName = request.requesterName;
+  item.dataset.neededBy = request.neededBy ? request.neededBy(0, 10) : "";
 
   const display = document.createElement("span");
   display.className =
@@ -209,13 +210,13 @@ list.addEventListener("click", async (event) => {
     startEdit(event.target.closest("li"));
   }
 });
-document.body.addEventListener("htmx:beforeSwap", (event)=>{
-  const row=event.detail.target;
-  if(!row.matches("#requests>li")||event.detail.xhr.status!==200) return;
-  const neighbor=row.nextElementSibling || row.previousElementSibling;
+document.body.addEventListener("htmx:beforeSwap", (event) => {
+  const row = event.detail.target;
+  if (!row.matches("#requests>li") || event.detail.xhr.status !== 200) return;
+  const neighbor = row.nextElementSibling || row.previousElementSibling;
   (neighbor
     ? neighbor.querySelector(".delete-btn")
-    :document.querySelector("#requests-heading")
+    : document.querySelector("#requests-heading")
   ).focus();
   announce(`Request deleted: ${row.dataset.title}.`);
 });
