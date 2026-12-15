@@ -31,12 +31,14 @@ To run the project locally (run all of these commands in the terminal):
 6. Build CSS: npm run build:css
 7. Seed: npm run seed
 8. Start the server: npm start
-9. open: http://localhost:3000/ in your browser
+9. Open: http://localhost:3000/ in your browser
 
 - You can visit any of the routes that are included:
-  - The home page: "http://localhost:3000/"l
+  - The home page: "http://localhost:3000/"
   - The signup page: "http://localhost:3000/signup"
   - The login page: "http://localhost:3000/login"
+  - The listings page: "http://localhost:3000/"
+  - The requests page: "http://localhost:3000/"
 
 - You can also log into any of the example accounts made with npm run seed, as shown in the table below, or make another admin account with `npm run make-admin --example@example.com`:
 
